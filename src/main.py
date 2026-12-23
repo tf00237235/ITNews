@@ -32,21 +32,35 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    logger.warning("Invalid bool for %s=%r; using default %s", name, raw, default)
+    return default
+
+
 def run() -> int:
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
     dry_run = os.getenv("DRY_RUN", "0") == "1"
     max_items = _env_int("MAX_ITEMS", 20)
     lookback_hours = _env_int("LOOKBACK_HOURS", 36)
+    include_cve = _env_bool("INCLUDE_CVE", True)
 
     logger.info(
-        "Starting run | dry_run=%s max_items=%d lookback_hours=%d",
-        dry_run, max_items, lookback_hours,
+        "Starting run | dry_run=%s max_items=%d lookback_hours=%d include_cve=%s",
+        dry_run, max_items, lookback_hours, include_cve,
     )
 
     # 1. 抓
     items = rss.fetch_all(RSS_SOURCES, lookback_hours)
-    items.extend(nvd.fetch(lookback_hours, NVD_MIN_CVSS))
+    if include_cve:
+        items.extend(nvd.fetch(lookback_hours, NVD_MIN_CVSS))
     logger.info("Fetched %d raw items", len(items))
 
     # 2. 去重

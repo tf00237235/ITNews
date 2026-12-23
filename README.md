@@ -66,6 +66,7 @@ python -m src.main
    - `TELEGRAM_CHAT_ID`
 3. Repo → Actions → 「Daily ITNews Push」→ Run workflow（手動觸發測試一次）
 4. 之後每天 UTC 00:00（台灣 08:00）會自動跑
+5. （選用）不想推 NVD 的 CVE 條目：Repo → Settings → Secrets and variables → Actions → Variables 分頁 → New repository variable，新增 `INCLUDE_CVE`，值填 `0`
 
 > Workflow 跑完會把 `state/seen.json` commit 回 repo；需要在 Repo → Settings → Actions → General → Workflow permissions 開啟 **Read and write permissions**。
 
@@ -79,6 +80,7 @@ python -m src.main
 | `DRY_RUN` | 否 | `0` | `1` 只列印不推播 |
 | `MAX_ITEMS` | 否 | `20` | 每次最多推幾條 |
 | `LOOKBACK_HOURS` | 否 | `36` | 抓多少小時內的新文章 |
+| `INCLUDE_CVE` | 否 | `1` | 是否包含 NVD 的 CVE 條目；`0` 只推新聞（新聞內文提到 CVE 的仍會保留） |
 
 ## 調整標籤 / 來源
 

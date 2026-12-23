@@ -45,6 +45,7 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
           MAX_ITEMS: "20"
           LOOKBACK_HOURS: "36"
+          INCLUDE_CVE: ${{ vars.INCLUDE_CVE || '1' }}
         run: python -m src.main
 
       - name: Commit updated seen.json
